@@ -1,42 +1,31 @@
 package org.example.consumer;
 
-import org.example.model.CaveState;
+import org.example.common.*;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 
+import static org.example.common.RabbitMQConstants.*;
+
 @Component
 public class CaveConsumer {
+    private final Statistics statistics;
 
-    private final CaveState caveState;
-
-    public CaveConsumer(CaveState caveState) {
-        this.caveState = caveState;
+    public CaveConsumer(Statistics statistics) {
+        this.statistics = statistics;
     }
 
-    @RabbitListener(queues = "visitor_queue")
-    public void onVisitor(String message) {
-
-        String[] parts = message.split(":");
-
-        int minute = Integer.parseInt(parts[0]);
-        int count = Integer.parseInt(parts[1]);
-
-        caveState.onVisitors(minute, count);
+    @RabbitListener(queues = ARRIVAL_QUEUE)
+    public void onArrival(ArrivalMessage message) {
+        statistics.addArrival(message);
     }
 
-    @RabbitListener(queues = "tour_queue")
-    public void onTour(String message) {
-
-        int minute = Integer.parseInt(message);
-
-        caveState.onTourTick(minute);
+    @RabbitListener(queues = ENTRY_QUEUE)
+    public void onEntry(EntryMessage message) {
+        statistics.addEntry(message);
     }
 
-    @RabbitListener(queues = "report_queue")
-    public void onReport(String message) {
-
-        int minute = Integer.parseInt(message);
-
-        caveState.onReportRequest(minute);
+    @RabbitListener(queues = REPORT_QUEUE)
+    public void onReport(ReportMessage message) {
+        statistics.addReport(message);
     }
 }
