@@ -59,8 +59,14 @@ public class CaveState {
         if (minute < OPEN || minute > CLOSE || minute - lastEntry < 10) {
             return Optional.empty();
         }
-        if (fixedSchedule ? minute % 30 != 0 || waiting == 0 : waiting < 10) {
-            return Optional.empty();
+        if (fixedSchedule) {
+            if (minute % 30 != 0 || waiting == 0) {
+                return Optional.empty();
+            }
+        } else {
+            if (waiting < 10) {
+                return Optional.empty();
+            }
         }
 
         for (Guide guide : guides) {

@@ -69,16 +69,14 @@ public class Generators {
 
         int count = nextEntry < CLOSE ? counts.get((nextEntry - OPEN) / STEP) : 0;
         // Print arrivals here so the event log stays in simulation order.
-        if ( count > 0) {
-            System.out.printf("[%s] Arrivals: %d%n", Tour.time(nextEntry), count);
-        }
+
+        System.out.printf("[%s] Arrivals: %d%n", Tour.time(nextEntry), count);
+
         for (CaveState cave : caves) {
             cave.processTours(nextEntry, count).ifPresent(tour -> {
                 send(ENTRY_KEY, new EntryMessage(cave.scenario(), tour));
-//                if (!replay) {
-                    System.out.printf("[%s] Tour: %d visitors, guide #%d%n",
-                            Tour.time(nextEntry), tour.visitorsCount(), tour.guideId());
-//                }
+                System.out.printf("[%s] Tour: %d visitors, guide #%d%n",
+                        Tour.time(nextEntry), tour.visitorsCount(), tour.guideId());
             });
         }
         nextEntry += STEP;
@@ -131,7 +129,6 @@ public class Generators {
     public void awaitEnd() throws Exception {
         finished.get();
         System.out.println(replay ? "Replay complete." : "Simulation complete.");
-//        if (!replay) {
             List<String> lines = new ArrayList<>();
             for (int i = 0; i < counts.size(); i++) {
                 lines.add((OPEN + i * STEP) + ";" + counts.get(i));
@@ -140,6 +137,6 @@ public class Generators {
             Files.write(temp, lines);
             Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
             System.out.println("Saved: " + file.getFileName());
-//        }
+
     }
 }

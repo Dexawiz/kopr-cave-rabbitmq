@@ -13,6 +13,7 @@ public class Statistics {
     }
 
     private final Map<Integer, Integer> arrivals = new HashMap<>();
+    // Map of scenario -> (time -> report)
     private final Map<String, Map<Integer, Tour>> entries = new HashMap<>();
     private final Map<String, Map<Integer, ReportMessage>> reports = new LinkedHashMap<>();
     private final CountDownLatch finished = new CountDownLatch(1);
@@ -30,12 +31,13 @@ public class Statistics {
     }
 
     public synchronized void addReport(ReportMessage report) {
-        var hourly = reports.computeIfAbsent(report.scenario(), key -> new TreeMap<>());
-        if (hourly.putIfAbsent(report.time(), report) == null) {
+        var hourly = reports.computeIfAbsent(report.scenario(), key -> new HashMap<>()).putIfAbsent(report.time(), report);
+        if (hourly == null) {
             printReport(report);
         }
         checkEnd();
     }
+
 
     private void printReport(ReportMessage report) {
         int inside = report.activeTours().stream().mapToInt(Tour::visitorsCount).sum();
@@ -56,9 +58,12 @@ public class Statistics {
         for (var item : reports.entrySet()) {
             var hourly = item.getValue();
             ReportMessage last = hourly.get(16 * 60);
-            if (last == null || hourly.size() != 6) return;
-            if (reports.size() != last.scenarioCount() || arrivals.size() != last.arrivalCount()) return;
-            if (entries.getOrDefault(item.getKey(), Map.of()).size() != last.totalTours()) return;
+            if (last == null || hourly.size() != 6)
+                return;
+            if (reports.size() != last.scenarioCount() || arrivals.size() != last.arrivalCount())
+                return;
+            if (entries.getOrDefault(item.getKey(), Map.of()).size() != last.totalTours())
+                return;
         }
         printSummary();
         finished.countDown();
